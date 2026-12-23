@@ -19,7 +19,6 @@ from rag_intel.embedding import SentenceTransformerProvider
 from rag_intel.engine import RAGIntelEngine
 from rag_intel.retrieval.reranker import CrossEncoderReranker
 
-
 BEIR_URL = "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/nfcorpus.zip"
 
 
@@ -142,7 +141,11 @@ def main() -> None:
 
         reports = []
         latencies = []
-        aggregate = {f"{metric}@{k}": [] for metric in ("precision", "recall", "ndcg") for k in (5, 10, 20)}
+        aggregate = {
+            f"{metric}@{k}": []
+            for metric in ("precision", "recall", "ndcg")
+            for k in (5, 10, 20)
+        }
         aggregate["mrr"] = []
 
         for query_id in query_ids:
@@ -161,16 +164,33 @@ def main() -> None:
             current_mrr = metrics(ranking, qrels[query_id], 20)["mrr"]
             aggregate["mrr"].append(current_mrr)
             row_metrics["mrr"] = current_mrr
-            reports.append({"query_id": query_id, "query": query, "ranking": ranking[:20], "metrics": row_metrics})
+            reports.append(
+                {
+                    "query_id": query_id,
+                    "query": query,
+                    "ranking": ranking[:20],
+                    "metrics": row_metrics,
+                }
+            )
 
         first_doc = selected_ids[0]
         delete_ok = engine.delete(first_doc)
-        delete_search_clean = all(item["doc_id"] != first_doc for item in engine.search(str(queries[query_ids[0]].get("text") or "")))
+        first_query = str(queries[query_ids[0]].get("text") or "")
+        delete_search_clean = all(
+            item["doc_id"] != first_doc for item in engine.search(first_query)
+        )
 
-        summary = {key: statistics.mean(values) if values else 0.0 for key, values in aggregate.items()}
+        summary = {
+            key: statistics.mean(values) if values else 0.0
+            for key, values in aggregate.items()
+        }
         ordered = sorted(latencies)
+
         def pct(frac: float) -> float:
-            return ordered[min(len(ordered)-1, max(0, int(frac * len(ordered)) - 1))] if ordered else 0.0
+            if not ordered:
+                return 0.0
+            idx = min(len(ordered) - 1, max(0, int(frac * len(ordered)) - 1))
+            return ordered[idx]
 
         output = {
             "engine": "rag-intel",
@@ -186,7 +206,9 @@ def main() -> None:
                 "chunk_overlap": loaded.settings.chunk_overlap,
                 "candidate_depth": loaded.policy.candidate_depth,
                 "fusion": "rrf",
-                "quality_indexing_mode": "native ingest with BM25 rebuild deferred until corpus complete",
+                "quality_indexing_mode": (
+                    "native ingest with BM25 rebuild deferred until corpus complete"
+                ),
             },
             "quality": summary,
             "performance": {

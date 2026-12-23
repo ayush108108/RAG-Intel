@@ -1,0 +1,3 @@
+# Exclude bundled sample fixtures and demo media from GitHub language stats
+sample_data/** linguist-vendored
+docs/demo/** linguist-documentation

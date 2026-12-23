@@ -13,7 +13,7 @@ RAG-Intel turns files into inspectable retrieval results using bounded chunking,
 
 ## Status
 
-**Prototype** — runs locally and in a demo; not relied on by anyone and not offered as a service.
+**v0.1 Alpha** — local-first, tested reference engine for transparent hybrid retrieval (not offered as a hosted service).
 
 This repository is a library-shaped extract of retrieval-engineering primitives from a larger private document-intelligence system. It intentionally contains no private benchmarks, production configuration, HTTP APIs, product UI, or deployment material; see [`docs/PUBLIC_BOUNDARY.md`](docs/PUBLIC_BOUNDARY.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
